@@ -1,0 +1,196 @@
+openapi: 3.0.0
+info:
+  title: Subscriptions API
+  version: "1.0"
+  description: API for managing user subscriptions
+
+paths:
+  /subscriptions:
+    post:
+      summary: Create a new subscription
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSubscription'
+      responses:
+        '201':
+          description: Subscription created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Subscription'
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+    get:
+      summary: List all subscriptions or get by ID
+      parameters:
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: List of subscriptions or single subscription
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/Subscription'
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/Subscription'
+        '400':
+          description: Bad request
+        '404':
+          description: Subscription not found
+        '500':
+          description: Internal server error
+    put:
+      summary: Update a subscription
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSubscription'
+      responses:
+        '204':
+          description: Subscription updated
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+    delete:
+      summary: Delete a subscription
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        '204':
+          description: Subscription deleted
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+  /subscriptions/sum:
+    get:
+      summary: Calculate total cost of subscriptions for a period
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{2}-\d{4}$'
+          description: Start date in MM-YYYY format
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{2}-\d{4}$'
+          description: End date in MM-YYYY format
+        - name: user_id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+          description: Filter by user ID
+        - name: service
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by service name
+      responses:
+        '200':
+          description: Total sum
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sum:
+                    type: integer
+        '400':
+          description: Bad request
+        '500':
+          description: Internal server error
+
+components:
+  schemas:
+    Subscription:
+      type: object
+      properties:
+        id:
+          type: integer
+        service_name:
+          type: string
+        price:
+          type: integer
+        user_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+    CreateSubscription:
+      type: object
+      required:
+        - service_name
+        - price
+        - user_id
+        - start_date
+      properties:
+        service_name:
+          type: string
+        price:
+          type: integer
+          minimum: 1
+        user_id:
+          type: string
+          format: uuid
+        start_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+        end_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+    UpdateSubscription:
+      type: object
+      required:
+        - service_name
+        - price
+        - start_date
+      properties:
+        service_name:
+          type: string
+        price:
+          type: integer
+          minimum: 1
+        start_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+        end_date:
+          type: string
+          pattern: '^\d{2}-\d{4}$'
+          
