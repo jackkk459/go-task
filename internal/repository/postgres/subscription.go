@@ -5,7 +5,7 @@ import (
     "database/sql"
     "log"
     "time"
-    
+    "fmt"
     "subscriptions/internal/domain"
 )
 
